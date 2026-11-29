@@ -30,7 +30,7 @@ function draw(){
     card.append(values);$('changes').append(card);
   }
   $('empty').hidden=changes.length>0;$('empty').textContent=result.changes.length?'No changes match these filters.':'No structural differences under the selected comparison rules.';
-  $('shown-count').textContent=`${changes.length.toLocaleString()} of ${result.changes.length.toLocaleString()} changes match`;
+  $('shown-count').textContent=`${changes.length.toLocaleString()} of ${result.changes.length.toLocaleString()} ${result.changes.length===1?'change matches':'changes match'}`;
   $('page-label').textContent=`Page ${page+1} of ${pages}`;$('previous').disabled=page===0;$('next').disabled=page===pages-1;
   $('privacy-note').textContent=reveal?'Values are visible and will be included in exported reports. Review them before sharing.':'Values are hidden. Paths, service names and field names remain visible in reports.';
 }
@@ -38,9 +38,9 @@ function acceptComparison(value){
   result=value;dirty=false;page=0;$('results').hidden=false;
   $('change-count').textContent=result.changes.length.toLocaleString();$('service-count').textContent=result.services.length.toLocaleString();$('added-count').textContent=result.services.filter(s=>s.status==='added').length;$('removed-count').textContent=result.services.filter(s=>s.status==='removed').length;
   $('capture-label').textContent='Compared '+new Date(result.capturedAt).toLocaleString();
-  $('warnings').replaceChildren(...result.warnings.map(w=>node('li',w)));$('service-list').replaceChildren(...result.services.map(s=>{const e=node('div',undefined,'service-row');e.append(node('strong',s.name),node('span',`${s.status} · ${s.changes} changes`));return e;}));
+  $('warnings').replaceChildren(...result.warnings.map(w=>node('li',w)));$('service-list').replaceChildren(...result.services.map(s=>{const e=node('div',undefined,'service-row');e.append(node('strong',s.name),node('span',`${s.status} · ${s.changes} ${s.changes===1?'change':'changes'}`));return e;}));
   selectOptions('filter-service',result.services.map(s=>s.name),'All services and top-level changes');selectOptions('filter-category',[...new Set(result.changes.map(c=>c.category))].sort(),'All areas');
-  $('save-json').disabled=false;$('save-csv').disabled=false;status(`${result.changes.length} structural changes across ${result.services.length} services. ${result.normalized?'Environment and label forms matched.':'Exact YAML structure compared.'}`);draw();
+  $('save-json').disabled=false;$('save-csv').disabled=false;status(`${result.changes.length} structural ${result.changes.length===1?'change':'changes'} across ${result.services.length} ${result.services.length===1?'service':'services'}. ${result.normalized?'Environment and label forms matched.':'Exact YAML structure compared.'}`);draw();
 }
 function tab(name){for(const key of ['compare','convert']){$('tab-'+key).setAttribute('aria-selected',String(key===name));$('tab-'+key).tabIndex=key===name?0:-1;$(key+'-panel').hidden=key!==name;}}
 for(const name of ['compare','convert']){
