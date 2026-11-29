@@ -62,4 +62,10 @@ $('command-example').onclick=()=>{$('command').value=config.commandExample;$('se
 $('save-yaml').onclick=()=>download($('converted').value,'compose.yaml','application/yaml');
 $('use-after').onclick=()=>{$('after').value=$('converted').value;$('after-name').textContent='Converted docker run draft';markDirty();tab('compare');$('after').focus();};
 setBusy(true);
-try{const response=await fetch('./config.json');if(!response.ok)throw new Error('Configuration could not load.');config=validateConfig(await response.json());for(const [i,example]of config.examples.entries())$('example').append(new Option(example.name,String(i)));setBusy(false);status('Paste two configurations or choose an example. Values are hidden in reports until you reveal them.');}catch(error){status(error.message,true);setBusy(true);}
+try{const response=await fetch(new URL('./config.json',import.meta.url));if(!response.ok)throw new Error('Configuration could not load.');config=validateConfig(await response.json());for(const [i,example]of config.examples.entries())$('example').append(new Option(example.name,String(i)));setBusy(false);
+  const initialExample=Number(document.body.dataset.exampleKind||0);
+  if (['before','after'].every(id=>$(id).value && $(id).value===$(id).defaultValue)) {
+    $('example').value=String(initialExample);
+    for(const side of ['before','after'])$(side+'-name').textContent='Illustrative example · '+config.examples[initialExample].name;
+    $('compare').click();
+  } else status('Paste two configurations or choose an example. Values are hidden in reports until you reveal them.');}catch(error){status(error.message,true);setBusy(true);}

@@ -1,7 +1,7 @@
 # Compose Diff
 
 <!-- coolcode:guide -->
-Compare before and after configurations, narrow the results by service or change type, and export a dated report. Values start hidden in results and exports; reveal them only after checking for secrets, and remember that comments and mapping order are not structural changes.
+The example homelab stack opens with a completed comparison. Worked pages show six structural changes and equivalent environment list/map forms. Replace the inputs or choose Clear to compare your own files. Compare before and after configurations, narrow the results by service or change type, and export a dated report. Values start hidden in results and exports; reveal them only after checking for secrets, and remember that comments and mapping order are not structural changes.
 <!-- /coolcode:guide -->
 
 [Open Compose Diff](https://coolcode.ca/composediff/) compares two Docker Compose YAML or JSON configurations locally. Review changed services, images, ports, environment variables, volumes and other settings, then export a dated JSON or CSV report. A second tab converts a supported `docker run` command into an editable Compose draft.
@@ -58,3 +58,15 @@ The **Compose Diff · Check and publish** workflow publishes successful `main` b
 - [Docker container run](https://docs.docker.com/reference/cli/docker/container/run/)
 - [Docker Compose config](https://docs.docker.com/reference/cli/docker/compose/config/)
 - [YAML parser documentation](https://eemeli.org/yaml/) — `yaml` 2.9.1, ISC license; provenance and license are in `web/vendor/`.
+
+
+## Worked examples and first visit
+
+The example homelab stack opens with a completed comparison. Worked pages show six structural changes and equivalent environment list/map forms. Replace the inputs or choose Clear to compare your own files. Examples are identified as captured, illustrative, reference-based or modelled. User input is never published as an example.
+
+- [Docker Compose diff example: images, ports and services](https://coolcode.ca/composediff/docker-compose-change-example/)
+- [Docker Compose environment list versus map example](https://coolcode.ca/composediff/compose-environment-list-vs-map/)
+
+The offline build uses Node.js to run the same model as the browser and Python to publish its result table alongside the prefilled workbench. The answer, inputs, source details, canonical URL and links are present in the initial HTML. Each build generates a sitemap from those pages. It does not assign a new source date to an unchanged capture or illustration.
+
+Edit `web/worked-examples.json` to change the explanations and sources or add another supported example. Keep its slug stable. The corresponding calculation and input fields are prepared in `scripts/example_data.mjs`; add a new example kind there when needed. Run the documented model tests, `python3 -m unittest discover -s tests -v`, and `python3 scripts/build.py`, then push to publish. Register a newly published route in the hub’s `use_cases` so it enters the main sitemap and relevant topic guides.

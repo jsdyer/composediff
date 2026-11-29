@@ -18,6 +18,11 @@ def main():
             with sync_playwright() as p:
                 browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
+                for slug,count in [('docker-compose-change-example',6),('compose-environment-list-vs-map',0)]:
+                    page.goto(f'http://127.0.0.1:{server.server_port}/composediff/{slug}/')
+                    expect(page.locator('#status')).to_contain_text(f'{count} structural changes')
+                    assert page.locator('#before').input_value()
+                    assert page.locator('#worked-example').is_visible()
                 page.goto(f'http://127.0.0.1:{server.server_port}/composediff/')
                 expect(page.locator('#compare')).to_be_enabled()
                 page.locator('#example').select_option('0');page.locator('#load-example').click()

@@ -1,0 +1,87 @@
+[
+  {
+    "slug": "docker-compose-change-example",
+    "title": "Docker Compose diff example: images, ports and services",
+    "description": "Compare an illustrative homelab stack before and after changes to images, port bindings, environment values and services.",
+    "intro": "A small example changes a web service, removes a cache service and adds a worker. The comparison uses the same local YAML parser as the editable workbench.",
+    "evidence": "Illustrative configuration files from the bundled example collection. No containers are started and image versions are example strings, not release recommendations.",
+    "anchor": "workspace",
+    "steps": [
+      "Read the changes, then replace the Before and After YAML with your own configurations.",
+      "Choose Compare configurations after editing.",
+      "Filter by service or area. Values remain hidden until you choose to reveal them."
+    ],
+    "notes": [
+      "The table below publishes only structural paths and change types. The example inputs contain the invented values, while result and export values remain hidden by default.",
+      "This comparison does not load .env files, interpolate variables or merge external overrides. Compare reviewed docker compose config outputs when you need resolved configurations."
+    ],
+    "sources": [
+      {
+        "title": "Docker Compose specification",
+        "url": "https://docs.docker.com/reference/compose-file/"
+      },
+      {
+        "title": "Docker Compose config command",
+        "url": "https://docs.docker.com/reference/cli/docker/compose/config/"
+      }
+    ],
+    "related": [
+      {
+        "title": "Read MySQL execution plans",
+        "url": "https://coolcode.ca/queryplan/"
+      },
+      {
+        "title": "Plan a homelab stack with Rack Recipes",
+        "url": "https://coolcode.ca/rack-recipes/"
+      },
+      {
+        "title": "How to read a worked tool example",
+        "url": "https://coolcode.ca/field-notes/reading-worked-tool-examples/"
+      }
+    ],
+    "kind": "0",
+    "root_help": "A small illustrative homelab stack is filled in and compared automatically. Replace both files or choose Clear. Nothing is deployed."
+  },
+  {
+    "slug": "compose-environment-list-vs-map",
+    "title": "Docker Compose environment list versus map example",
+    "description": "Compare equivalent environment settings written as a YAML list and a mapping, with the normalization option already enabled.",
+    "intro": "The same TZ and PORT values can be written using list or mapping syntax. This example shows the result of matching those environment entries by key.",
+    "evidence": "Two hand-written configuration examples. The comparison is structural and does not execute Compose.",
+    "anchor": "workspace",
+    "steps": [
+      "Review the two environment forms already filled in.",
+      "Compare with Match environment and label lists with maps enabled.",
+      "Turn that option off and compare again to inspect their different parsed structures."
+    ],
+    "notes": [
+      "Mapping order and comments are ignored. Other lists, including ports and volumes, remain ordered.",
+      "An inherited environment variable and an explicitly empty value have different meanings and are not treated as interchangeable."
+    ],
+    "sources": [
+      {
+        "title": "Docker Compose specification",
+        "url": "https://docs.docker.com/reference/compose-file/"
+      },
+      {
+        "title": "Docker Compose config command",
+        "url": "https://docs.docker.com/reference/cli/docker/compose/config/"
+      }
+    ],
+    "related": [
+      {
+        "title": "Read MySQL execution plans",
+        "url": "https://coolcode.ca/queryplan/"
+      },
+      {
+        "title": "Plan a homelab stack with Rack Recipes",
+        "url": "https://coolcode.ca/rack-recipes/"
+      },
+      {
+        "title": "How to read a worked tool example",
+        "url": "https://coolcode.ca/field-notes/reading-worked-tool-examples/"
+      }
+    ],
+    "kind": "1"
+  }
+]
