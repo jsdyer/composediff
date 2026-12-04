@@ -90,7 +90,11 @@ def publish_examples(stage, root, tool):
     urls = ['https://coolcode.ca' + tool['url']]
     for example in examples:
         url = urls[0] + example['slug'] + '/'
-        child = page
+        # Keep the homepage demonstration out of every format of the worked pages.
+        child = re.sub(r'<aside class="story">.*?</aside>', '', page, count=1, flags=re.S)
+        child = re.sub(r'<p class="lede">.*?</p>',
+                       lambda _: '<p class="lede">' + escape(example['description']) + '</p>',
+                       child, count=1, flags=re.S)
         # Relative assets and source links remain valid at the extra path depth.
         def deepen(match):
             value = match[2]

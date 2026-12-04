@@ -36,6 +36,8 @@ class WorkedExamples(unittest.TestCase):
             with self.subTest(example=example['slug']):
                 path=ROOT/'dist'/example['slug']/'index.html';doc=Page();doc.feed(path.read_text())
                 self.assertEqual(doc.h1s,1)
+                self.assertIn(example['description'], ''.join(doc.text))
+                self.assertNotIn('Same port. Who can still connect?', ''.join(doc.text))
                 self.assertEqual(doc.canonicals,['https://coolcode.ca'+self.tool['url']+example['slug']+'/'])
                 self.assertIn(example['summary'],''.join(doc.text))
                 self.assertIn(example['evidence'],''.join(doc.text))
@@ -53,6 +55,7 @@ class WorkedExamples(unittest.TestCase):
         for example in self.examples:
             self.assertIn('./'+example['slug']+'/',text)
             self.assertIn('https://coolcode.ca'+self.tool['url']+example['slug']+'/',sitemap)
+        self.assertIn('Same port. Who can still connect?',text)
         self.assertNotIn('<lastmod>',sitemap)
 
 if __name__=='__main__':unittest.main()

@@ -16,7 +16,7 @@
 .jump{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.3rem}
 .jump a{padding:.55rem .85rem;border:1px solid var(--accent);border-radius:5px;text-decoration:none;font-weight:700}
 .jump a:first-child{background:var(--accent);color:white}
-.jump a:hover{text-decoration:underline}.example-route .story{display:none}.example-route .hero{display:block}
+.jump a:hover{text-decoration:underline}.example-route .hero{display:block}
 .instructions{max-width:76ch}
 #review{padding:1.2rem;background:#e9f2f4;border-radius:8px;margin:1.2rem 0}
 #review h3{font-size:1.35rem}
