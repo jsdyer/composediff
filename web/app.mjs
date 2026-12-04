@@ -1,3 +1,4 @@
+import {review} from './review.mjs';
 import {validateConfig,reportForExport,reportCSV} from './model.mjs';
 const $=id=>document.getElementById(id);
 let config,result=null,page=0,dirty=true,busy=false,worker=null,timer;
@@ -5,7 +6,13 @@ const pageSize=30;
 function node(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;}
 function status(text,error=false,id='status'){$(id).textContent=text;$(id).classList.toggle('error',error);}
 function setBusy(value){busy=value;for(const id of ['compare','convert','load-example','swap','clear','command-example','before','after','normalize','before-file','after-file','command','service-name'])$(id).disabled=value;}
-function markDirty(){dirty=true;if(result){status('Inputs changed. Compare again to update the result.');$('capture-label').textContent='Previous result · inputs have changed';}for(const id of ['save-json','save-csv'])$(id).disabled=true;}
+function markDirty(){
+  dirty=true;
+  $('reveal').checked=false;
+  $('review').hidden=true;
+  $('review-links').replaceChildren();
+  if(result)draw();
+  if(result){status('Inputs changed. Compare again to update the result.');$('capture-label').textContent='Previous result · inputs have changed';}for(const id of ['save-json','save-csv'])$(id).disabled=true;}
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function run(message,onResult,statusId='status'){
   worker?.terminate();clearTimeout(timer);setBusy(true);
@@ -24,7 +31,8 @@ function draw(){
   const pages=Math.max(1,Math.ceil(changes.length/pageSize));page=Math.min(page,pages-1);
   $('changes').replaceChildren();
   for(const change of changes.slice(page*pageSize,(page+1)*pageSize)){
-    const card=node('article',undefined,'change-card'),head=node('div',undefined,'change-header');head.append(node('span',change.category),node('span',change.kind,'badge '+change.kind));card.append(head,node('h3',change.path));
+    const card=node('article',undefined,'change-card'),head=node('div',undefined,'change-header');head.append(node('span',change.category),node('span',change.kind,'badge '+change.kind));const advice=review(change);
+    card.append(head,node('h3',advice.title),node('p',advice.check),node('code',change.path,'path'));
     const values=node('div',undefined,'values');
     for(const side of ['before','after']){const part=node('div');part.append(node('span',side==='before'?'Before':'After'),node('pre',!change[side+'Present']?'(absent)':reveal?JSON.stringify(change[side],null,2):'[hidden]'));values.append(part);}
     card.append(values);$('changes').append(card);
@@ -32,10 +40,60 @@ function draw(){
   $('empty').hidden=changes.length>0;$('empty').textContent=result.changes.length?'No changes match these filters.':'No structural differences under the selected comparison rules.';
   $('shown-count').textContent=`${changes.length.toLocaleString()} of ${result.changes.length.toLocaleString()} ${result.changes.length===1?'change matches':'changes match'}`;
   $('page-label').textContent=`Page ${page+1} of ${pages}`;$('previous').disabled=page===0;$('next').disabled=page===pages-1;
-  $('privacy-note').textContent=reveal?'Values are visible and will be included in exported reports. Review them before sharing.':'Values are hidden. Paths, service names and field names remain visible in reports.';
+  $('privacy-note').textContent=reveal?'Values are visible and will be included in exported reports. Review them before sharing.':'Values are hidden in the detail cards and exports. Paths, service names and field names remain visible.';
+}
+function resetFilters(){
+  for(const id of ['filter-service','filter-category','filter-kind','filter-query'])$(id).value='';
+  page=0;
+}
+function showReview(){
+  $('review').hidden=false;
+  const list=$('review-links');
+  list.replaceChildren();
+  const examples=config.examples;
+  const sample=examples.find(e=>e.before===$('before').value&&e.after===$('after').value);
+  const changed=result.services.filter(s=>s.changes).length;
+  const total=result.changes.length;
+  if(!total){
+    $('review-summary').textContent='The parsed settings match under the selected rules. Comments and mapping order are ignored.'+
+      (result.normalized?' Environment and label entries are matched by name. Turn that option off and compare again to see syntax differences.':'')+
+      ' Referenced files, variable values and host settings can still differ.';
+    return;
+  }
+  $('review-summary').textContent=(sample?'Public example · '+sample.name+' Example values appear here. Use Reveal values above to include values in exported reports. ':'')+
+    changed+' of '+result.services.length+' service definitions changed. A whole service added or removed counts once. Select a change to inspect it. These checks describe the files. Verify the running setup separately.';
+  const priorities=new Map([['ports',0],['volumes',1],['services',2],['permissions / secrets',3],['image / build',4]]);
+  const rank=c=>priorities.get(c.category)??5;
+  const ordered=[...result.changes].sort((a,b)=>rank(a)-rank(b));
+  for(const change of ordered.slice(0,8)){
+    const advice=review(change),button=node('button',undefined,'review-item');
+    button.type='button';
+    button.append(node('strong',advice.title+' · '+change.kind));
+    if(sample){
+      const show=side=>{
+        if(!change[side+'Present'])return 'absent';
+        const v=change[side];
+        const text=typeof v==='string'?v:JSON.stringify(v);
+        return text.length>125?text.slice(0,122)+'…':text;
+      };
+      button.append(node('code',show('before')+' → '+show('after')));
+    }
+    button.append(node('span',advice.check));
+    button.onclick=()=>{
+      resetFilters();
+      $('filter-query').value=change.path;
+      draw();
+      $('changes').focus();
+    };
+    list.append(button);
+  }
+  if(total>8)list.append(node('p','Showing the first eight checks, starting with ports and storage. All changes are available below.'));
+  const all=node('button','Show all changes');
+  all.onclick=()=>{resetFilters();draw();$('changes').focus();};
+  list.append(all);
 }
 function acceptComparison(value){
-  result=value;dirty=false;page=0;$('results').hidden=false;
+  result=value;dirty=false;resetFilters();showReview();$('results').hidden=false;
   $('change-count').textContent=result.changes.length.toLocaleString();$('service-count').textContent=result.services.length.toLocaleString();$('added-count').textContent=result.services.filter(s=>s.status==='added').length;$('removed-count').textContent=result.services.filter(s=>s.status==='removed').length;
   $('capture-label').textContent='Compared '+new Date(result.capturedAt).toLocaleString();
   $('warnings').replaceChildren(...result.warnings.map(w=>node('li',w)));$('service-list').replaceChildren(...result.services.map(s=>{const e=node('div',undefined,'service-row');e.append(node('strong',s.name),node('span',`${s.status} · ${s.changes} ${s.changes===1?'change':'changes'}`));return e;}));
@@ -48,10 +106,14 @@ for(const name of ['compare','convert']){
   $('tab-'+name).onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const target=e.key==='Home'?'compare':e.key==='End'?'convert':name==='compare'?'convert':'compare';tab(target);$('tab-'+target).focus();}};
 }
 $('compare').onclick=()=>{status('Comparing on this device…');run({action:'compare',before:$('before').value,after:$('after').value,normalize:$('normalize').checked},acceptComparison);};
+for(const a of document.querySelectorAll('.jump a'))a.addEventListener('click',()=>{
+  tab('compare');
+  if(a.hash==='#results' && $('results').hidden)$('workspace').scrollIntoView();
+});
 for(const id of ['before','after','normalize'])$(id).addEventListener(id==='normalize'?'change':'input',markDirty);
 $('load-example').onclick=()=>{const example=config.examples[Number($('example').value)];if($('example').value===''||!example){status('Choose a starting example first.');return;}$('before').value=example.before;$('after').value=example.after;for(const side of ['before','after'])$(side+'-name').textContent='Illustrative example · '+example.name;markDirty();$('compare').click();};
 $('swap').onclick=()=>{[$('before').value,$('after').value]=[$('after').value,$('before').value];[$('before-name').textContent,$('after-name').textContent]=[$('after-name').textContent,$('before-name').textContent];markDirty();};
-$('clear').onclick=()=>{for(const id of ['before','after']){$(id).value='';$(id+'-name').textContent='Paste YAML or JSON, or choose a local file.';}result=null;dirty=true;$('results').hidden=true;status('Workspace cleared. No input has been stored.');};
+$('clear').onclick=()=>{for(const id of ['before','after']){$(id).value='';$(id+'-name').textContent='Paste YAML or JSON, or choose a local file.';}result=null;markDirty();$('changes').replaceChildren();$('service-list').replaceChildren();$('results').hidden=true;status('Workspace cleared. No input has been stored.');};
 for(const side of ['before','after'])$(side+'-file').onchange=async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>config.maximumCharacters*4)throw new Error('This file exceeds the configured size limit.');const text=await file.text();if(text.length>config.maximumCharacters)throw new Error('This file exceeds the configured character limit.');$(side).value=text;$(side+'-name').textContent=file.name;markDirty();}catch(e){status(e.message,true);}finally{event.target.value='';}};
 for(const id of ['filter-service','filter-category','filter-kind'])$(id).onchange=()=>{page=0;draw();};$('filter-query').oninput=()=>{page=0;draw();};$('reveal').onchange=draw;$('previous').onclick=()=>{page--;draw();};$('next').onclick=()=>{page++;draw();};
 $('save-json').onclick=()=>{if(result&&!dirty)download(JSON.stringify(reportForExport(result,$('reveal').checked),null,2),'compose-comparison.json','application/json');};

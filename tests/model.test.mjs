@@ -19,3 +19,14 @@ test('docker command converts supported flags, preserves argument boundaries and
 test('literal dollars are protected from Compose interpolation',()=>{const r=convertRun("docker run -e 'PASSWORD=$literal' alpine:3.22 echo '${TEST}'");const data=parseCompose(r.yaml,config).data;assert.equal(data.services.app.environment.PASSWORD,'$$literal');assert.equal(data.services.app.command[1],'$${TEST}');});
 test('converter rejects unknown flags and shell execution syntax without partial output',()=>{for(const command of ['docker run --made-up x alpine','docker run alpine; rm -rf /','docker run -e A=$(whoami) alpine','docker run -e A=$HOME alpine','docker run alpine | x','docker run --name','docker run --network custom alpine'])assert.throws(()=>convertRun(command));assert.throws(()=>convertRun('docker run -v C:/stuff:/data alpine'),/Windows/);});
 test('tokenization handles quoted empty args and line continuations',()=>{assert.deepEqual(tokenizeCommand('docker run \\\n alpine echo "" "two words"'),['docker','run','alpine','echo','','two words']);assert.throws(()=>tokenizeCommand('docker run "unterminated'),/Unclosed/);});
+
+import {review} from '../web/review.mjs';
+test('review advice interprets paths and never copies hidden values',()=>{
+  const input={path:'/services/web/ports/0',kind:'changed',before:'PRIVATE',after:'HIDDEN'};
+  assert.deepEqual(review(input).title,'web · Published port · entry 1');
+  assert.doesNotMatch(JSON.stringify(review(input)),/PRIVATE|HIDDEN/);
+  assert.match(review({...input,path:'/services/db/volumes/1'}).check,/backup/);
+  assert.match(review({...input,path:'/services/old',kind:'removed'}).check,/running container/);
+  assert.match(review({...input,path:'/services/web/environment/A~1B'}).title,/A\/B/);
+  assert.match(review({...input,path:'/volumes/store'}).title,/Project setting/);
+});

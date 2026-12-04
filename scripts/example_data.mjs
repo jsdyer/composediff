@@ -31,9 +31,11 @@ for(const e of examples){
   const config=model.validateConfig(json('config.json')),source=config.examples[Number(e.kind)];
   if(!source)throw Error('Unknown Compose example');
   const r=model.compareCompose(source.before,source.after,config,true);
-  e.fields={before:source.before,after:source.after};e.columns=['Path or comparison','Change','Area'];
-  e.rows=r.changes.map(x=>[x.path,x.kind,x.category]);if(!e.rows.length)e.rows=[['Environment list and map','No structural difference after matching by key','environment']];
-  e.summary=`${r.changes.length} structural changes across ${r.services.length} ${r.services.length===1?'service':'services'}, with environment and label matching enabled.`;
+  const {review}=await moduleFor('review.mjs');
+  const shown=(x,side)=>!x[side+'Present']?'Absent':typeof x[side]==='string'?x[side]:JSON.stringify(x[side]);
+  e.fields={before:source.before,after:source.after};e.columns=['Setting','Before','After','What to check'];
+  e.rows=r.changes.map(x=>[review(x).title,shown(x,'before'),shown(x,'after'),review(x).check]);if(!e.rows.length)e.rows=[['Environment entries','Mapping','List','No structural difference after matching by key.']];
+  e.summary=`${r.changes.length} structural ${r.changes.length===1?'change':'changes'} across ${r.services.length} ${r.services.length===1?'service':'services'}, with environment and label matching enabled.`;
  }else if(app==='mimecabinet'){
   const config=model.validateConfig(json('config.json')),index=model.makeIndex({...json('data/mime-db.json'),...config.customTypes});
   const matches=model.lookup(index,e.query),header=model.parseContentType(e.header);

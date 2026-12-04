@@ -18,24 +18,35 @@ def main():
             with sync_playwright() as p:
                 browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
-                for slug,count in [('docker-compose-change-example',6),('compose-environment-list-vs-map',0)]:
+                for slug,count in [('docker-compose-change-example',6),('compose-environment-list-vs-map',0),('compose-volume-path-change',1)]:
                     page.goto(f'http://127.0.0.1:{server.server_port}/composediff/{slug}/')
-                    expect(page.locator('#status')).to_contain_text(f'{count} structural changes')
+                    expect(page.locator('#status')).to_contain_text(f'{count} structural change')
                     assert page.locator('#before').input_value()
                     assert page.locator('#worked-example').is_visible()
                 page.goto(f'http://127.0.0.1:{server.server_port}/composediff/')
                 expect(page.locator('#compare')).to_be_enabled()
                 page.locator('#example').select_option('0');page.locator('#load-example').click()
                 expect(page.locator('#status')).to_contain_text('6 structural changes')
+                expect(page.locator('#review-links')).to_contain_text('127.0.0.1:8080:80')
+                page.locator('.review-item').first.click()
+                assert page.locator('.change-card').count()==1
+                page.get_by_role('button',name='Show all changes').click()
                 assert page.locator('.change-card').count()==6
                 page.locator('#filter-category').select_option('ports');assert page.locator('.change-card').count()==1
                 assert '[hidden]' in page.locator('#changes').inner_text()
                 with page.expect_download() as event: page.locator('#save-json').click()
                 data=json.loads(Path(event.value.path()).read_text());assert data['valuesIncluded'] is False;assert all(c['after'] in (None,'[hidden]') for c in data['changes'])
                 page.locator('#reveal').check();expect(page.locator('#changes')).to_contain_text('127.0.0.1:8080:80')
+                page.locator('#after').fill('services: {web: {image: PRIVATE_IMAGE}}')
+                assert page.locator('#review').is_hidden()
+                assert not page.locator('#reveal').is_checked()
+                page.locator('#compare').click()
+                expect(page.locator('#review')).to_be_visible()
+                assert 'PRIVATE_IMAGE' not in page.locator('#results').inner_text()
                 page.locator('#after').fill('services: [bad]');expect(page.locator('#save-json')).to_be_disabled();page.locator('#compare').click()
                 expect(page.locator('#status')).to_contain_text('previous result is unchanged')
                 page.locator('#example').select_option('1');page.locator('#load-example').click();expect(page.locator('#status')).to_contain_text('0 structural changes')
+                expect(page.locator('#review')).to_contain_text('parsed settings match')
                 page.locator('#tab-convert').click();page.locator('#command').fill('docker run -p 8080:80 --name local-web nginx:1.28');page.locator('#service-name').fill('frontend');page.locator('#convert').click()
                 expect(page.locator('#convert-status')).to_contain_text('Draft created');expect(page.locator('#converted')).to_have_value(re.compile(r'frontend:'))
                 with page.expect_download() as event:page.locator('#save-yaml').click()

@@ -79,9 +79,9 @@ def publish_examples(stage, root, tool):
         raise ValueError('Expected one worked-example insertion point')
     shortcut_links = [{'title': e['title'], 'url': './' + e['slug'] + '/'} for e in examples]
     start = ('<section class="example-guide quick-start" aria-labelledby="quick-start-title">'
-             '<h2 id="quick-start-title">Start with a worked example</h2>'
+             '<h2 id="quick-start-title">What could change when you deploy?</h2>'
              f'<p>{escape(examples[0]["root_help"])}</p>'
-             f'<p class="example-preview">{escape(examples[0]["summary"])}</p>'
+
              '<ul class="example-links">' + links(shortcut_links) + '</ul></section>')
     root_page = fill_fields(page.replace('<!-- WORKED_EXAMPLES -->', start), examples[0].get('root_fields', examples[0]['fields']))
     root_title = re.search(r'<title>(.*?)</title>', page, re.S)[1]

@@ -3,8 +3,8 @@
     "slug": "docker-compose-change-example",
     "title": "Docker Compose diff example: images, ports and services",
     "description": "Compare an illustrative homelab stack before and after changes to images, port bindings, environment values and services.",
-    "intro": "A small example changes a web service, removes a cache service and adds a worker. The comparison uses the same local YAML parser as the editable workbench.",
-    "evidence": "Illustrative configuration files from the bundled example collection. No containers are started and image versions are example strings, not release recommendations.",
+    "intro": "The web service now binds host port 8080 to IPv4 loopback. A client on another machine that used the host’s LAN address may lose its direct route. Also check the new image, logging level and write permissions. The cache definition disappears and a worker appears.",
+    "evidence": "These illustrative files show requested settings. No containers are started.",
     "anchor": "workspace",
     "steps": [
       "Read the changes, then replace the Before and After YAML with your own configurations.",
@@ -12,8 +12,8 @@
       "Filter by service or area. Values remain hidden until you choose to reveal them."
     ],
     "notes": [
-      "The table below publishes only structural paths and change types. The example inputs contain the invented values, while result and export values remain hidden by default.",
-      "This comparison does not load .env files, interpolate variables or merge external overrides. Compare reviewed docker compose config outputs when you need resolved configurations."
+      "The table shows public example values. Your report hides values by default. Each whole service added or removed counts once.",
+      "The web service still maps to container port 80. Check whether your reverse proxy connects through host loopback, another machine or a Docker network. The running configuration determines actual reachability."
     ],
     "sources": [
       {
@@ -23,6 +23,10 @@
       {
         "title": "Docker Compose config command",
         "url": "https://docs.docker.com/reference/cli/docker/compose/config/"
+      },
+      {
+        "title": "Docker port publishing",
+        "url": "https://docs.docker.com/engine/network/port-publishing/"
       }
     ],
     "related": [
@@ -40,13 +44,13 @@
       }
     ],
     "kind": "0",
-    "root_help": "A small illustrative homelab stack is filled in and compared automatically. Replace both files or choose Clear. Nothing is deployed."
+    "root_help": "Start with a home server upgrade, a storage change or a rewrite that leaves settings unchanged. Each example includes editable files and a completed comparison."
   },
   {
     "slug": "compose-environment-list-vs-map",
     "title": "Docker Compose environment list versus map example",
     "description": "Compare equivalent environment settings written as a YAML list and a mapping, with the normalization option already enabled.",
-    "intro": "The same TZ and PORT values can be written using list or mapping syntax. This example shows the result of matching those environment entries by key.",
+    "intro": "Both files set TZ to America/Halifax and PORT to the string 8080. Matching these entries by name removes the formatting noise. Turn matching off and compare again to see the list and mapping as different structures.",
     "evidence": "Two hand-written configuration examples. The comparison is structural and does not execute Compose.",
     "anchor": "workspace",
     "steps": [
@@ -83,5 +87,50 @@
       }
     ],
     "kind": "1"
+  },
+  {
+    "slug": "compose-volume-path-change",
+    "title": "Why a Docker Compose app can start with an empty data folder",
+    "description": "Compare two Compose bind mounts. See how changing a host folder can hide existing files from the application and what to verify before writing new data.",
+    "intro": "The app still reads /app/data, but its host directory changes from ./data to ./new-data. If the new folder is empty, the app can look freshly installed. The change alone tells you nothing about whether the old files still exist.",
+    "evidence": "Illustrative bind mounts. Both paths are relative to the Compose project. No files are inspected.",
+    "anchor": "workspace",
+    "steps": [
+      "Compare the volume entry below. The left side of the mount is the host path.",
+      "Verify the resolved source directory and backup before allowing writes.",
+      "Change ./new-data back to ./data and compare again. The difference disappears."
+    ],
+    "notes": [
+      "The image and container path stay the same. Also check the project directory when moving a stack between hosts."
+    ],
+    "sources": [
+      {
+        "title": "Docker bind mounts",
+        "url": "https://docs.docker.com/engine/storage/bind-mounts/"
+      },
+      {
+        "title": "Docker Compose specification",
+        "url": "https://docs.docker.com/reference/compose-file/"
+      },
+      {
+        "title": "Docker Compose config command",
+        "url": "https://docs.docker.com/reference/cli/docker/compose/config/"
+      }
+    ],
+    "related": [
+      {
+        "title": "Read MySQL execution plans",
+        "url": "https://coolcode.ca/queryplan/"
+      },
+      {
+        "title": "Plan a homelab stack with Rack Recipes",
+        "url": "https://coolcode.ca/rack-recipes/"
+      },
+      {
+        "title": "How to read a worked tool example",
+        "url": "https://coolcode.ca/field-notes/reading-worked-tool-examples/"
+      }
+    ],
+    "kind": "2"
   }
 ]

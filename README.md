@@ -1,12 +1,16 @@
 # Compose Diff
 
 <!-- coolcode:guide -->
-The example homelab stack opens with a completed comparison. Worked pages show six structural changes and equivalent environment list/map forms. Replace the inputs or choose Clear to compare your own files. Compare before and after configurations, narrow the results by service or change type, and export a dated report. Values start hidden in results and exports; reveal them only after checking for secrets, and remember that comments and mapping order are not structural changes.
+Start with the port change to see why a service could still answer locally while losing its direct LAN route. Select a review item to inspect the setting. Worked pages also cover changed storage paths and equivalent environment syntax. Replace the inputs or choose Clear to compare your own files. Compare before and after configurations, narrow the results by service or change type, and export a dated report. Private values stay hidden in reports by default. Comments and mapping order do not count as changes.
 <!-- /coolcode:guide -->
 
 [Open Compose Diff](https://coolcode.ca/composediff/) compares two Docker Compose YAML or JSON configurations locally. Review changed services, images, ports, environment variables, volumes and other settings, then export a dated JSON or CSV report. A second tab converts a supported `docker run` command into an editable Compose draft.
 
 No API key, account, container engine or backend is required. The YAML parser is bundled with the site. Your pasted text and selected files stay in the browser and are not saved to browser storage. The shared CoolCode metrics script records ordinary site activity; this app never sends it input or file contents.
+
+## Reading the review
+
+The public examples include illustrative values. Once you compare your own files the review uses only paths, change types and service names. Select a review item to filter the detail cards by path. Show all changes clears that filter. The first eight checks prioritize ports and storage, then service membership and permissions. These prompts help plan a deployment review. They cannot establish connectivity, data loss or the live state of a host. Editing either file resets value disclosure and hides the previous checklist.
 
 ## Use the comparison
 
@@ -35,7 +39,7 @@ Edit [`web/config.json`](web/config.json). Add any number of named examples to `
 
 Limits are configurable in the same file: character count, expanded node count, nesting depth, alias expansion, number of changes and worker timeout. Defaults allow 500,000 characters per input, 30,000 expanded nodes, depth 60, 50 alias expansion count, 5,000 changes and 10 seconds of worker processing. The model enforces upper bounds so configuration cannot disable those protections accidentally.
 
-App logic is in `web/model.mjs`, UI interaction in `web/app.mjs`, and bounded parsing/conversion in `web/worker.mjs`. All app imports and assets use relative URLs, including the parser. No runtime CDN is required.
+Field-specific prompts are in `web/review.mjs`. Keep them independent of private values. The opening port illustration in `web/index.html` refers to the first public example. Review it when replacing that example. App logic is in `web/model.mjs`, UI interaction in `web/app.mjs`, and bounded parsing/conversion in `web/worker.mjs`. All app imports and assets use relative URLs, including the parser. No runtime CDN is required.
 
 ## Build and checks
 
@@ -62,9 +66,10 @@ The **Compose Diff · Check and publish** workflow publishes successful `main` b
 
 ## Worked examples and first visit
 
-The example homelab stack opens with a completed comparison. Worked pages show six structural changes and equivalent environment list/map forms. Replace the inputs or choose Clear to compare your own files. Examples are identified as captured, illustrative, reference-based or modelled. User input is never published as an example.
+Start with the port change to see why a service could still answer locally while losing its direct LAN route. Select a review item to inspect the setting. Worked pages also cover changed storage paths and equivalent environment syntax. Replace the inputs or choose Clear to compare your own files. Examples are identified as captured, illustrative, reference-based or modelled. User input is never published as an example.
 
 - [Docker Compose diff example: images, ports and services](https://coolcode.ca/composediff/docker-compose-change-example/)
+- [Why a changed bind mount can show an empty directory](https://coolcode.ca/composediff/compose-volume-path-change/)
 - [Docker Compose environment list versus map example](https://coolcode.ca/composediff/compose-environment-list-vs-map/)
 
 The offline build uses Node.js to run the same model as the browser and Python to publish its result table alongside the prefilled workbench. The answer, inputs, source details, canonical URL and links are present in the initial HTML. Each build generates a sitemap from those pages. It does not assign a new source date to an unchanged capture or illustration.

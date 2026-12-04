@@ -1,7 +1,7 @@
 {
   "id": "composediff",
   "title": "Compose Diff",
-  "description": "Compare Docker Compose configurations and review exactly what changed.",
+  "description": "Compare two Docker Compose files before deploying. See which services, ports, images and mounts changed and what to check next.",
   "category": "projects",
   "tags": [
     "Docker",
