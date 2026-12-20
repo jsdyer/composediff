@@ -75,15 +75,18 @@ def publish_examples(stage, root, tool):
             if url.scheme != 'https' or not url.netloc or url.username or url.password:
                 raise ValueError('Example source links must be public HTTPS URLs')
     page = (stage / 'index.html').read_text()
-    if page.count('<!-- WORKED_EXAMPLES -->') != 1:
-        raise ValueError('Expected one worked-example insertion point')
+    if page.count('<!-- WORKED_EXAMPLES -->') != 1 or page.count('<!-- EXAMPLE_DIRECTORY -->') != 1:
+        raise ValueError('Expected insertion points for the example and the directory')
     shortcut_links = [{'title': e['title'], 'url': './' + e['slug'] + '/'} for e in examples]
     start = ('<section class="example-guide quick-start" aria-labelledby="quick-start-title">'
              '<h2 id="quick-start-title">What could change when you deploy?</h2>'
              f'<p>{escape(examples[0]["root_help"])}</p>'
 
              '<ul class="example-links">' + links(shortcut_links) + '</ul></section>')
-    root_page = fill_fields(page.replace('<!-- WORKED_EXAMPLES -->', start), examples[0].get('root_fields', examples[0]['fields']))
+    # Keep the editor first on the homepage and the lesson first on worked pages.
+    directory = '<div id="examples">' + start + '</div>'
+    root_page = page.replace('<!-- WORKED_EXAMPLES -->', '').replace('<!-- EXAMPLE_DIRECTORY -->', directory)
+    root_page = fill_fields(root_page, examples[0].get('root_fields', examples[0]['fields']))
     root_title = re.search(r'<title>(.*?)</title>', page, re.S)[1]
     root_page = social_metadata(root_page, root_title, tool['description'], 'https://coolcode.ca' + tool['url'])
     (stage / 'index.html').write_text(root_page)
@@ -107,7 +110,8 @@ def publish_examples(stage, root, tool):
         child = re.sub(r'<link rel="canonical" href="[^"]*">', lambda _: '<link rel="canonical" href="' + url + '">', child, count=1)
         child = re.sub(r'<h1\b[^>]*>.*?</h1>', lambda _: '<h1>' + escape(example['title']) + '</h1>', child, count=1, flags=re.S)
         child = child.replace('<body', '<body class="example-route" data-example="' + example['slug'] + '" data-example-kind="' + escape(example.get('kind', ''), quote=True) + '"', 1)
-        child = child.replace('<!-- WORKED_EXAMPLES -->', guide(example, tool, examples))
+        lesson = '<div id="examples">' + guide(example, tool, examples) + '</div>'
+        child = child.replace('<!-- WORKED_EXAMPLES -->', lesson).replace('<!-- EXAMPLE_DIRECTORY -->', '')
         child = fill_fields(child, example['fields'])
         child = social_metadata(child, example['title'], example['description'], url)
         target = stage / example['slug']

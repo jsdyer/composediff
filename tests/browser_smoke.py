@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import json, re, shutil, tempfile, threading
+import json, os, re, shutil, tempfile, threading
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -16,18 +16,27 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
+                browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"));page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 for slug,count in [('docker-compose-change-example',6),('compose-environment-list-vs-map',0),('compose-volume-path-change',1)]:
                     page.goto(f'http://127.0.0.1:{server.server_port}/composediff/{slug}/')
                     expect(page.locator('#status')).to_contain_text(f'{count} structural change')
                     assert page.locator('#before').input_value()
                     assert page.locator('#worked-example').is_visible()
+                    page.set_viewport_size({'width':360,'height':800})
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                    page.locator('.example-jumps a[href="#workspace"]').click()
+                    assert page.url.endswith('/#workspace')
+                    page.set_viewport_size({'width':1280,'height':1000})
                 page.goto(f'http://127.0.0.1:{server.server_port}/composediff/')
                 expect(page.locator('#compare')).to_be_enabled()
                 page.locator('#example').select_option('0');page.locator('#load-example').click()
                 expect(page.locator('#status')).to_contain_text('6 structural changes')
                 expect(page.locator('#review-links')).to_contain_text('127.0.0.1:8080:80')
+                page.locator('#service-list .service-row').first.click()
+                assert page.locator('#filter-service').input_value()
+                page.locator('#reset-filters').click()
+                assert page.locator('#change-count').inner_text()==page.locator('#result-badge').inner_text()=='6'
                 page.locator('.review-item').first.click()
                 assert page.locator('.change-card').count()==1
                 page.get_by_role('button',name='Show all changes').click()

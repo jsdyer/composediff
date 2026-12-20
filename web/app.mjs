@@ -8,6 +8,8 @@ function status(text,error=false,id='status'){$(id).textContent=text;$(id).class
 function setBusy(value){busy=value;for(const id of ['compare','convert','load-example','swap','clear','command-example','before','after','normalize','before-file','after-file','command','service-name'])$(id).disabled=value;}
 function markDirty(){
   dirty=true;
+  $('result-badge').hidden=true;
+  $('see-results').hidden=true;
   $('reveal').checked=false;
   $('review').hidden=true;
   $('review-links').replaceChildren();
@@ -29,6 +31,8 @@ function draw(){
   const reveal=$('reveal').checked,service=$('filter-service').value,category=$('filter-category').value,kind=$('filter-kind').value,query=$('filter-query').value.toLowerCase();
   const changes=result.changes.filter(c=>(!service||c.service===service)&&(!category||c.category===category)&&(!kind||c.kind===kind)&&(!query||c.path.toLowerCase().includes(query)));
   const pages=Math.max(1,Math.ceil(changes.length/pageSize));page=Math.min(page,pages-1);
+  $('reset-filters').disabled=!(service||category||kind||query);
+  for(const button of $('service-list').children)button.setAttribute('aria-pressed',String(button.dataset.service===service));
   $('changes').replaceChildren();
   for(const change of changes.slice(page*pageSize,(page+1)*pageSize)){
     const card=node('article',undefined,'change-card'),head=node('div',undefined,'change-header');head.append(node('span',change.category),node('span',change.kind,'badge '+change.kind));const advice=review(change);
@@ -46,6 +50,13 @@ function resetFilters(){
   for(const id of ['filter-service','filter-category','filter-kind','filter-query'])$(id).value='';
   page=0;
 }
+function showMatchingChanges(){
+  page=0;
+  draw();
+  $('changes').focus({preventScroll:true});
+  $('shown-count').scrollIntoView({block:'start'});
+}
+$('reset-filters').onclick=()=>{resetFilters();draw();$('filter-service').focus();};
 function showReview(){
   $('review').hidden=false;
   const list=$('review-links');
@@ -82,22 +93,41 @@ function showReview(){
     button.onclick=()=>{
       resetFilters();
       $('filter-query').value=change.path;
-      draw();
-      $('changes').focus();
+      showMatchingChanges();
     };
     list.append(button);
   }
   if(total>8)list.append(node('p','Showing the first eight checks, starting with ports and storage. All changes are available below.'));
   const all=node('button','Show all changes');
-  all.onclick=()=>{resetFilters();draw();$('changes').focus();};
+  all.onclick=()=>{resetFilters();showMatchingChanges();};
   list.append(all);
 }
 function acceptComparison(value){
   result=value;dirty=false;resetFilters();showReview();$('results').hidden=false;
   $('change-count').textContent=result.changes.length.toLocaleString();$('service-count').textContent=result.services.length.toLocaleString();$('added-count').textContent=result.services.filter(s=>s.status==='added').length;$('removed-count').textContent=result.services.filter(s=>s.status==='removed').length;
+  $('result-badge').textContent=result.changes.length.toLocaleString();
+  $('result-badge').hidden=false;
+  $('see-results').hidden=false;
   $('capture-label').textContent='Compared '+new Date(result.capturedAt).toLocaleString();
-  $('warnings').replaceChildren(...result.warnings.map(w=>node('li',w)));$('service-list').replaceChildren(...result.services.map(s=>{const e=node('div',undefined,'service-row');e.append(node('strong',s.name),node('span',`${s.status} · ${s.changes} ${s.changes===1?'change':'changes'}`));return e;}));
+  $('warnings').replaceChildren(...result.warnings.map(w=>node('li',w)));
+  $('service-list').replaceChildren(...result.services.map(s=>{
+    const e=node('button',undefined,'service-row');
+    e.type='button';
+    e.dataset.service=s.name;
+    e.append(node('strong',s.name),node('span',`${s.status} · ${s.changes} ${s.changes===1?'change':'changes'}`));
+    e.onclick=()=>{
+      const selected=$('filter-service').value===s.name;
+      resetFilters();
+      if(!selected)$('filter-service').value=s.name;
+      showMatchingChanges();
+    };
+    return e;
+  }));
   selectOptions('filter-service',result.services.map(s=>s.name),'All services and top-level changes');selectOptions('filter-category',[...new Set(result.changes.map(c=>c.category))].sort(),'All areas');
+  if(initialNavigation){
+    initialNavigation=false;
+    followSection();
+  }
   $('save-json').disabled=false;$('save-csv').disabled=false;status(`${result.changes.length} structural ${result.changes.length===1?'change':'changes'} across ${result.services.length} ${result.services.length===1?'service':'services'}. ${result.normalized?'Environment and label forms matched.':'Exact YAML structure compared.'}`);draw();
 }
 function tab(name){for(const key of ['compare','convert']){$('tab-'+key).setAttribute('aria-selected',String(key===name));$('tab-'+key).tabIndex=key===name?0:-1;$(key+'-panel').hidden=key!==name;}}
@@ -107,15 +137,27 @@ for(const name of ['compare','convert']){
 }
 $('compare').onclick=()=>{status('Comparing on this device…');run({action:'compare',before:$('before').value,after:$('after').value,normalize:$('normalize').checked},acceptComparison);};
 for(const a of document.querySelectorAll('.jump a'))a.addEventListener('click',()=>{
+  if(a.hash==='#examples')return;
   tab('compare');
   if(a.hash==='#results' && $('results').hidden)$('workspace').scrollIntoView();
 });
-for(const id of ['before','after','normalize'])$(id).addEventListener(id==='normalize'?'change':'input',markDirty);
+for(const id of ['before','after'])$(id).addEventListener('input',()=>{
+  $(id+'-name').textContent=$(id).value?'Edited in this tab':'Paste YAML or JSON, or choose a local file.';
+  markDirty();
+});
+$('normalize').addEventListener('change',markDirty);
 $('load-example').onclick=()=>{const example=config.examples[Number($('example').value)];if($('example').value===''||!example){status('Choose a starting example first.');return;}$('before').value=example.before;$('after').value=example.after;for(const side of ['before','after'])$(side+'-name').textContent='Illustrative example · '+example.name;markDirty();$('compare').click();};
 $('swap').onclick=()=>{[$('before').value,$('after').value]=[$('after').value,$('before').value];[$('before-name').textContent,$('after-name').textContent]=[$('after-name').textContent,$('before-name').textContent];markDirty();};
 $('clear').onclick=()=>{for(const id of ['before','after']){$(id).value='';$(id+'-name').textContent='Paste YAML or JSON, or choose a local file.';}result=null;markDirty();$('changes').replaceChildren();$('service-list').replaceChildren();$('results').hidden=true;status('Workspace cleared. No input has been stored.');};
 for(const side of ['before','after'])$(side+'-file').onchange=async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>config.maximumCharacters*4)throw new Error('This file exceeds the configured size limit.');const text=await file.text();if(text.length>config.maximumCharacters)throw new Error('This file exceeds the configured character limit.');$(side).value=text;$(side+'-name').textContent=file.name;markDirty();}catch(e){status(e.message,true);}finally{event.target.value='';}};
-for(const id of ['filter-service','filter-category','filter-kind'])$(id).onchange=()=>{page=0;draw();};$('filter-query').oninput=()=>{page=0;draw();};$('reveal').onchange=draw;$('previous').onclick=()=>{page--;draw();};$('next').onclick=()=>{page++;draw();};
+for(const id of ['filter-service','filter-category','filter-kind'])$(id).onchange=()=>{page=0;draw();};$('filter-query').oninput=()=>{page=0;draw();};$('reveal').onchange=draw;for(const [id,direction] of [['previous',-1],['next',1]]){
+  $(id).onclick=()=>{
+    page+=direction;
+    draw();
+    $('changes').focus({preventScroll:true});
+    $('shown-count').scrollIntoView({block:'start'});
+  };
+}
 $('save-json').onclick=()=>{if(result&&!dirty)download(JSON.stringify(reportForExport(result,$('reveal').checked),null,2),'compose-comparison.json','application/json');};
 $('save-csv').onclick=()=>{if(result&&!dirty)download(reportCSV(result,$('reveal').checked),'compose-comparison.csv','text/csv;charset=utf-8');};
 $('convert').onclick=()=>{status('Converting the command locally…',false,'convert-status');$('save-yaml').disabled=true;$('use-after').disabled=true;run({action:'convert',command:$('command').value,name:$('service-name').value},value=>{$('converted').value=value.yaml;$('convert-warnings').replaceChildren(...value.warnings.map(w=>node('li',w)));$('save-yaml').disabled=false;$('use-after').disabled=false;status('Draft created. Review the settings before use.',false,'convert-status');},'convert-status');};
@@ -123,8 +165,26 @@ for(const id of ['command','service-name'])$(id).oninput=()=>{$('save-yaml').dis
 $('command-example').onclick=()=>{$('command').value=config.commandExample;$('service-name').value='web';$('convert').click();};
 $('save-yaml').onclick=()=>download($('converted').value,'compose.yaml','application/yaml');
 $('use-after').onclick=()=>{$('after').value=$('converted').value;$('after-name').textContent='Converted docker run draft';markDirty();tab('compare');$('after').focus();};
+// Open bookmarked sections even when their tab starts hidden.
+function followSection(){
+  const target=document.getElementById(location.hash.slice(1));
+  if(!target)return;
+  if($('convert-panel').contains(target))tab('convert');
+  else if($('compare-panel').contains(target))tab('compare');
+  else return;
+  target.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',followSection);
+let initialNavigation=true;
 setBusy(true);
-try{const response=await fetch(new URL('./config.json',import.meta.url));if(!response.ok)throw new Error('Configuration could not load.');config=validateConfig(await response.json());for(const [i,example]of config.examples.entries())$('example').append(new Option(example.name,String(i)));setBusy(false);
+try{const response=await fetch(new URL('./config.json',import.meta.url));if(!response.ok)throw new Error('Configuration could not load.');config=validateConfig(await response.json());const sampleLabels=['LAN access','Environment forms','Data directory'];
+  for(const [i,example]of config.examples.entries()){
+    const option=new Option(sampleLabels[i]||example.name,String(i));
+    option.title=example.name;
+    $('example').append(option);
+  }
+  setBusy(false);
+  followSection();
   const initialExample=Number(document.body.dataset.exampleKind||0);
   if (['before','after'].every(id=>$(id).value && $(id).value===$(id).defaultValue)) {
     $('example').value=String(initialExample);
