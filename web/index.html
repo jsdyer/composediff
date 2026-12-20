@@ -5,81 +5,83 @@
 <a class="skip" href="#workspace">Skip to workspace</a>
 <header class="mast">
   <div class="frame topbar">
-    <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+    <div class="product">
+      <svg class="mark" viewBox="0 0 38 32" width="38" height="32" aria-hidden="true">
+        <path fill="#c6adff" d="M8 1h13L13 31H0z"/>
+        <path fill="#dcff66" d="M25 1h13l-8 30H17z"/>
+        <path stroke="#16151a" stroke-width="2.4" d="M6.5 16h8m8.5 0h9m-4.5-4.5v9"/>
+      </svg>
+      <a href="./" class="child-title">Compose Diff</a>
+    </div>
+    <h1><span aria-hidden="true" class="word">Compose</span><span aria-hidden="true" class="word accent">Diff</span><span class="sr">{{TITLE}}</span></h1>
     <nav class="jump" aria-label="Tool sections">
       <a href="#workspace">Compare files</a>
       <a href="#results">Results<span id="result-badge" hidden></span></a>
       <a href="#examples">Examples</a>
+      <a href="#method">Method</a>
     </nav>
-    <nav class="resources" aria-label="Resources"><a href="#method">Method</a><a href="{{SOURCE_URL}}">GitHub</a></nav>
+    <div class="resources"><a href="{{SOURCE_URL}}">GitHub</a><a class="brand" href="https://coolcode.ca/">CoolCode.ca</a></div>
   </div>
 </header>
-<main>
-<section class="banner">
-  <div class="frame hero">
-    <div>
-      <p class="eyebrow"><span class="home-title">Docker</span><a href="./" class="child-title">Compose Diff</a> · Configuration review</p>
-      <h1>{{TITLE}}</h1>
-      <p class="lede">Compare two Docker Compose files. See which services, ports, images and mounts will change before you deploy.</p>
-      <div class="jump example-jumps"><a href="#workspace">Edit the example ↓</a><a href="#results">View results ↓</a></div>
-    </div>
-    <aside class="story">
-      <h2>Same port. Who can still connect?</h2>
-      <div class="binding">
-        <div><span>Before</span><code>8080:80</code></div>
-        <div><span>After</span><code><strong>127.0.0.1:</strong>8080:80</code></div>
-      </div>
-      <p>Binding to loopback can cut off direct LAN access. <a href="./docker-compose-change-example/">See the example →</a></p>
-    </aside>
+<main class="frame">
+  <div class="case">
+    <p class="lede">Compare two Docker Compose files by service and setting.</p>
+    <div class="jump example-jumps"><a href="#workspace">Edit the example</a><a href="#results">View results</a></div>
   </div>
-</section>
-<div class="frame">
 <!-- WORKED_EXAMPLES -->
 <section id="workspace" tabindex="-1">
   <div class="tools">
     <div class="tabs" role="tablist" aria-label="Workspace">
-      <button id="tab-compare" role="tab" aria-selected="true" aria-controls="compare-panel">Compare Compose</button>
-      <button id="tab-convert" role="tab" aria-selected="false" aria-controls="convert-panel" tabindex="-1">Docker run to Compose</button>
+      <button id="tab-compare" role="tab" aria-selected="true" aria-controls="compare-panel"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="2.5" width="15" height="13" rx="1.5"/><path d="M9 3v12M4 8h3m4 0h3m-1.5-1.5v3"/></svg>Compare files</button>
+      <button id="tab-convert" role="tab" aria-selected="false" aria-controls="convert-panel" tabindex="-1"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 4l5 5-5 5m6-1h8"/></svg>Docker run to Compose</button>
     </div>
     <div class="privacy">
       <svg width="15" height="17" viewBox="0 0 18 21" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="8.5" width="14" height="11" rx="2"/><path d="M5 8V5.5a4 4 0 0 1 8 0V8M9 12v4"/></svg>
-      Runs locally · No uploads
+      Local only · No uploads
     </div>
   </div>
   <div id="compare-panel" role="tabpanel" aria-labelledby="tab-compare">
     <div class="toolbar">
       <div class="demo">
-        <label for="example">Starting example</label>
-        <select id="example"><option value="">Choose an example</option></select>
-        <button id="load-example">Load example</button>
+        <label for="example">Sample</label>
+        <select id="example" aria-label="Sample"><option value="">Choose an example</option></select>
+        <button id="load-example">Load sample</button>
       </div>
-      <div class="actions"><button id="swap" class="quiet"><span aria-hidden="true">⇄</span> Swap sides</button><button id="clear" class="quiet">Clear workspace</button></div>
+      <div class="actions"><button id="swap" class="quiet"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 5h15l-4-4m5 12H2l4 4"/></svg>Swap sides</button><button id="clear" class="quiet">Clear<span class="desktop"> workspace</span></button></div>
     </div>
-    <p class="instructions">Replace the samples with your current and proposed files. Paste YAML or JSON, or open a local file.</p>
+    <p class="instructions">Compare two Docker Compose files. Paste YAML or JSON, or open local files.</p>
     <div class="editors">
       <div class="editor">
-        <div class="editor-head"><label for="before">Before <span>· Current file</span></label><label class="file-button">Open file<input id="before-file" type="file" aria-label="Open current file" accept=".yaml,.yml,.json,text/plain"></label></div>
-        <textarea id="before" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="services:&#10;  web:&#10;    image: nginx:1.26"></textarea>
-        <span id="before-name" class="file-note">Paste YAML or JSON, or choose a local file.</span>
+        <div class="editor-head"><label for="before">Before <span>Current file</span></label><label class="file-button"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true"><path d="M2 16V4h6l2 2h7v3M2 16L5 9h14l-3 7z"/></svg>Open file<input id="before-file" type="file" aria-label="Open current file" accept=".yaml,.yml,.json,text/plain"></label></div>
+        <div class="pad"><div class="gutter" aria-hidden="true"><pre></pre></div>
+          <textarea wrap="off" id="before" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="services:&#10;  web:&#10;    image: nginx:1.26"></textarea>
+        </div>
+        <div class="file-status"><span id="before-name" class="file-note">Paste YAML or JSON, or choose a local file.</span><span class="size" aria-hidden="true"></span></div>
       </div>
       <div class="editor">
-        <div class="editor-head"><label for="after">After <span>· Proposed file</span></label><label class="file-button">Open file<input id="after-file" type="file" aria-label="Open proposed file" accept=".yaml,.yml,.json,text/plain"></label></div>
-        <textarea id="after" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="services:&#10;  web:&#10;    image: nginx:1.28"></textarea>
-        <span id="after-name" class="file-note">Compare source files or docker compose config outputs.</span>
+        <div class="editor-head"><label for="after">After <span>Proposed file</span></label><label class="file-button"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true"><path d="M2 16V4h6l2 2h7v3M2 16L5 9h14l-3 7z"/></svg>Open file<input id="after-file" type="file" aria-label="Open proposed file" accept=".yaml,.yml,.json,text/plain"></label></div>
+        <div class="pad"><div class="gutter" aria-hidden="true"><pre></pre></div>
+          <textarea wrap="off" id="after" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="services:&#10;  web:&#10;    image: nginx:1.28"></textarea>
+        </div>
+        <div class="file-status"><span id="after-name" class="file-note">Compare source files or docker compose config outputs.</span><span class="size" aria-hidden="true"></span></div>
       </div>
     </div>
     <div class="compare-actions">
-      <button id="compare" class="primary">Compare configurations</button>
+      <button id="compare" class="primary" aria-keyshortcuts="Control+Enter Meta+Enter">Compare configurations<kbd aria-hidden="true">Ctrl + Enter</kbd></button>
       <label><input type="checkbox" id="normalize" checked> Match environment and label lists with maps</label>
       <label><input type="checkbox" id="reveal" autocomplete="off"> Reveal values in results and exports</label>
     </div>
     <div class="status-row"><p id="status" role="status">Opening the workbench…</p><a href="#results" id="see-results" hidden>View results ↓</a></div>
 <section id="results" tabindex="-1" hidden aria-labelledby="result-title"><div class="result-heading"><div><a href="#workspace" class="back">↑ Back to files</a><h2 id="result-title">What changed?</h2><p id="capture-label"></p></div><div class="exports"><button id="save-json">Save report JSON</button><button id="save-csv">Export CSV</button></div></div><div class="stats"><div><strong id="change-count">0</strong><span>structural changes</span></div><div><strong id="service-count">0</strong><span>services across both files</span></div><div><strong id="added-count">0</strong><span>added services</span></div><div><strong id="removed-count">0</strong><span>removed services</span></div></div><section id="review" aria-labelledby="review-title"><h3 id="review-title">What to check before deploying</h3><p id="review-summary"></p><div id="review-links"></div></section><ul id="warnings" class="notices"></ul><p id="privacy-note">Values are hidden. Paths, service names and field names remain visible in reports.</p><div class="results-layout"><aside><h3>Service view</h3><div id="service-list"></div></aside><div class="changes-panel"><div class="filters"><div><label for="filter-service">Service</label><select id="filter-service"><option value="">All services and top-level changes</option></select></div><div><label for="filter-category">Area</label><select id="filter-category"><option value="">All areas</option></select></div><div><label for="filter-kind">Change</label><select id="filter-kind"><option value="">All changes</option><option value="added">Added</option><option value="removed">Removed</option><option value="changed">Changed</option></select></div><div><label for="filter-query">Find a path</label><input id="filter-query" type="search" placeholder="ports, healthcheck, environment…"></div></div><div class="filter-line"><p id="shown-count" aria-live="polite"></p><button id="reset-filters" type="button" class="quiet">Clear filters</button></div><div id="changes" tabindex="-1"></div><p id="empty" hidden>No changes match these filters.</p><div class="pagination"><button id="previous">Previous</button><span id="page-label"></span><button id="next">Next</button></div></div></div></section>
 </div>
-<div id="convert-panel" role="tabpanel" aria-labelledby="tab-convert" hidden><div class="convert-intro"><h2>Turn a command into a Compose file</h2><p>Paste one <code>docker run</code> command. Check the draft, save it or use it as the proposed file. Unsupported flags stop the conversion.</p></div><div class="editors"><div><label for="command">Docker run command</label><textarea id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="docker run --name web -p 8080:80 nginx:1.28"></textarea><div class="converter-controls"><div><label for="service-name">Compose service name</label><input id="service-name" value="app" maxlength="100"></div><button id="convert" class="primary">Convert command</button><button id="command-example">Load command example</button></div></div><div><label for="converted">Generated Compose YAML</label><textarea id="converted" readonly spellcheck="false" placeholder="The draft appears here."></textarea><button id="save-yaml" disabled>Save compose.yaml</button><button id="use-after" disabled>Use as After</button></div></div><p id="convert-status" role="status">No commands are executed. Quoting uses a limited POSIX-like syntax.</p><ul id="convert-warnings" class="notices"></ul><details><summary>Supported options and limits</summary><p><code>--name --hostname --user --workdir --restart --platform --entrypoint --network -p --publish -v --volume -e --env --env-file -l --label --cap-add --cap-drop --security-opt --dns --add-host --expose --privileged --read-only --init -i -t -it</code>. Short attached forms such as <code>-p8080:80</code> work.</p><p>Detach and automatic removal flags are reported as runtime choices. Shell substitutions, variables, shell operators, compound commands and unknown flags are rejected. Named networks and advanced mount syntax need manual configuration. This is a conversion aid, not Docker validation.</p></details></div></section>
+<div id="convert-panel" role="tabpanel" aria-labelledby="tab-convert" hidden><div class="convert-intro"><h2>Turn a command into a Compose file</h2><p>Paste one <code>docker run</code> command. Check the draft, save it or use it as the proposed file. Unsupported flags stop the conversion.</p></div><div class="editors"><div><label for="command">Docker run command</label><textarea id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="docker run --name web -p 8080:80 nginx:1.28"></textarea><div class="converter-controls"><div><label for="service-name">Compose service name</label><input id="service-name" value="app" maxlength="100"></div><button id="convert" class="primary">Convert command</button><button id="command-example">Load command example</button></div></div><div><label for="converted">Generated Compose YAML</label><textarea id="converted" readonly spellcheck="false" placeholder="The draft appears here."></textarea><div class="converter-controls"><button id="save-yaml" disabled>Save compose.yaml</button><button id="use-after" disabled>Use as After</button></div></div></div><p id="convert-status" role="status">No commands are executed. Quoting uses a limited POSIX-like syntax.</p><ul id="convert-warnings" class="notices"></ul><details><summary>Supported options and limits</summary><p><code>--name --hostname --user --workdir --restart --platform --entrypoint --network -p --publish -v --volume -e --env --env-file -l --label --cap-add --cap-drop --security-opt --dns --add-host --expose --privileged --read-only --init -i -t -it</code>. Short attached forms such as <code>-p8080:80</code> work.</p><p>Detach and automatic removal flags are reported as runtime choices. Shell substitutions, variables, shell operators, compound commands and unknown flags are rejected. Named networks and advanced mount syntax need manual configuration. This is a conversion aid, not Docker validation.</p></details></div></section>
 <!-- EXAMPLE_DIRECTORY -->
+<aside class="story">
+  <h3>Same port. Who can still connect?</h3>
+  <p><code>8080:80</code> → <code>127.0.0.1:8080:80</code></p>
+  <p>Binding to loopback can cut off direct LAN access. <a href="./docker-compose-change-example/">See the example →</a></p>
+</aside>
 <section id="method" class="method"><p class="eyebrow">Method &amp; privacy</p><h2>How comparison works</h2><div class="method-grid"><article><h3>What gets compared</h3><p>Mapping order, whitespace and comments do not create differences. YAML anchors and merge keys are resolved within each document. Environment and label lists can be compared by key against their mapping form. Other arrays retain their order, including ports and volumes.</p><p>Short and long port/mount syntaxes are not treated as equivalent. Paths use JSON Pointer notation. Array positions start at zero. Added or removed mappings appear as one change with their full contents available.</p></article><article><h3>What stays outside</h3><p>No containers are contacted or started. Variables are not interpolated, referenced files are not opened, and separate override files are not merged. To compare effective configurations, run <code>docker compose config</code> yourself for each setup and compare those outputs.</p><p>This is not a Compose schema validator or a prediction of deployment behaviour. YAML 1.2 core values are supported. Custom tags such as <code>!reset</code> and <code>!override</code> are rejected.</p></article><article><h3>Your configuration stays here</h3><p>Pasted documents and local files remain in this browser tab. There is no automatic storage. Values are hidden by default in results and exported reports. Revealing them affects both. Names and paths remain visible. Downloaded full-value reports and generated YAML may contain credentials.</p><p>Parsing runs in a worker with size and time limits. A failed comparison leaves the earlier result visible and labelled. Exports require a current successful comparison.</p></article></div><p class="references"><a href="https://docs.docker.com/engine/network/port-publishing/">Port publishing</a><a href="https://docs.docker.com/reference/compose-file/">Docker Compose reference</a><a href="https://docs.docker.com/reference/cli/docker/compose/config/">Compose config</a><a href="https://eemeli.org/yaml/">YAML parser</a></p></section>
 <p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
-</div>
 </main>
 <footer class="frame"><a href="https://coolcode.ca/rack-recipes/">Rack Recipes</a><a href="https://coolcode.ca/datasetdiff/">Dataset Diff</a><a href="https://coolcode.ca/report/?tool={{TOOL_ID}}">Report an issue</a><a href="#workspace">Back to workspace ↑</a></footer></body></html>

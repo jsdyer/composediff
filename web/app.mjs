@@ -7,6 +7,7 @@ function node(tag,text,className){const e=document.createElement(tag);if(text!==
 function status(text,error=false,id='status'){$(id).textContent=text;$(id).classList.toggle('error',error);}
 function setBusy(value){busy=value;for(const id of ['compare','convert','load-example','swap','clear','command-example','before','after','normalize','before-file','after-file','command','service-name'])$(id).disabled=value;}
 function markDirty(){
+  for(const update of gutters) update();
   dirty=true;
   $('result-badge').hidden=true;
   $('see-results').hidden=true;
@@ -175,6 +176,46 @@ function followSection(){
   target.scrollIntoView({block:'start'});
 }
 window.addEventListener('hashchange',followSection);
+// Native textareas remain the only place input is displayed. The gutter
+// renders just the visible line numbers, even for large pasted files.
+const gutters = ['before','after'].map(side => {
+  const field = $(side);
+  const pad = field.parentElement;
+  const numbers = pad.querySelector('.gutter pre');
+  const count = pad.nextElementSibling.querySelector('.size');
+  let total = 1;
+  function paint() {
+    const style = getComputedStyle(field);
+    const height = parseFloat(style.lineHeight);
+    const offset = field.scrollTop;
+    const first = Math.floor(offset / height);
+    const visible = Math.ceil(field.clientHeight / height) + 2;
+    const end = Math.min(first + visible, total);
+    let display = '';
+    for (let i=first; i<end; i++) display += (i + 1) + '\n';
+    numbers.textContent = display;
+    numbers.style.transform = 'translateY(' + (first * height - offset) + 'px)';
+  }
+  function update() {
+    const text = field.value;
+    total = 1;
+    for (let i=0; i<text.length; i++) if(text[i]==='\n') total++;
+    count.textContent = total === 1 ? '1 line' : total.toLocaleString() + ' lines';
+    pad.style.setProperty('--digits', Math.max(2, String(total).length) + 'ch');
+    paint();
+  }
+  field.addEventListener('scroll', paint, {passive:true});
+  field.addEventListener('keydown', event => {
+    if(event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing){
+      event.preventDefault();
+      if(!event.repeat) $('compare').click();
+    }
+  });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(paint).observe(field);
+  else window.addEventListener('resize', paint);
+  update();
+  return update;
+});
 let initialNavigation=true;
 setBusy(true);
 try{const response=await fetch(new URL('./config.json',import.meta.url));if(!response.ok)throw new Error('Configuration could not load.');config=validateConfig(await response.json());const sampleLabels=['LAN access','Environment forms','Data directory'];
